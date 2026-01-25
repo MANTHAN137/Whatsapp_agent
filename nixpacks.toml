@@ -1,0 +1,11 @@
+# Nixpacks configuration for Railway
+# Forces Node.js 20 for baileys compatibility
+
+[phases.setup]
+nixPkgs = ["nodejs_20"]
+
+[phases.install]
+cmds = ["npm install"]
+
+[start]
+cmd = "node bot.js"

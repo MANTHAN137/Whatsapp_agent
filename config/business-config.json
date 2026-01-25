@@ -1,0 +1,221 @@
+{
+    "business": {
+        "name": "Vishal Mobile Shop",
+        "tagline": "Badnera Phonewala - Your Trusted Electronics Destination",
+        "description": "Wholesale and retail shop for Mobile Phones, LED TVs, and Fridges. We sell all company products at best prices.",
+        "owner": {
+            "name": "Vishal",
+            "phone": "+919370763601",
+            "email": "vishalmobileshop@gmail.com"
+        },
+        "location": {
+            "address": "जयस्तंभ चौक, शारदा दूध डेअरी के पास",
+            "city": "बडनेरा (Badnera)",
+            "state": "Maharashtra",
+            "pincode": "444701",
+            "googleMapsLink": ""
+        },
+        "contact": {
+            "phone": "+919370763601",
+            "alternatePhone": "+917499889672",
+            "email": "vishalmobileshop@gmail.com",
+            "website": "https://www.instagram.com/badnera_phonewala/"
+        },
+        "businessHours": {
+            "monday": {
+                "open": "10:00",
+                "close": "22:00"
+            },
+            "tuesday": {
+                "open": "10:00",
+                "close": "22:00"
+            },
+            "wednesday": {
+                "open": "10:00",
+                "close": "22:00"
+            },
+            "thursday": {
+                "open": "10:00",
+                "close": "22:00"
+            },
+            "friday": {
+                "open": "10:00",
+                "close": "22:00"
+            },
+            "saturday": {
+                "open": "10:00",
+                "close": "22:00"
+            },
+            "sunday": {
+                "open": "10:00",
+                "close": "22:00"
+            }
+        },
+        "timezone": "Asia/Kolkata"
+    },
+    "products": {
+        "categories": [
+            "Mobile Phones",
+            "LED TV",
+            "Fridge",
+            "Accessories",
+            "Chargers",
+            "Earphones",
+            "Power Banks"
+        ],
+        "brands": [
+            "Samsung",
+            "Vivo",
+            "Oppo",
+            "OnePlus",
+            "Realme",
+            "Xiaomi",
+            "Redmi",
+            "iQOO",
+            "Motorola",
+            "Nokia",
+            "Apple iPhone",
+            "LG",
+            "Haier",
+            "Whirlpool"
+        ],
+        "priceRange": {
+            "min": 5000,
+            "max": 150000,
+            "currency": "INR"
+        },
+        "featuredProducts": [
+            {
+                "name": "Latest Smartphones",
+                "price": 10000,
+                "description": "All brands available"
+            },
+            {
+                "name": "LED TV",
+                "price": 15000,
+                "description": "32 inch to 65 inch available"
+            },
+            {
+                "name": "Refrigerators",
+                "price": 12000,
+                "description": "All sizes and brands"
+            }
+        ],
+        "catalogLink": "https://www.instagram.com/badnera_phonewala/"
+    },
+    "services": [
+        {
+            "name": "Wholesale Supply",
+            "description": "Bulk orders at special wholesale prices",
+            "price": "Contact for wholesale rates"
+        },
+        {
+            "name": "EMI Available",
+            "description": "Easy EMI options available on all products",
+            "price": "0% EMI on select products"
+        },
+        {
+            "name": "Exchange Offers",
+            "description": "Exchange your old phone for new one",
+            "price": "Best exchange value"
+        },
+        {
+            "name": "Home Delivery",
+            "description": "Free delivery in Badnera and nearby areas",
+            "price": "Free"
+        }
+    ],
+    "faqs": [
+        {
+            "question": "Shop ka timing kya hai?",
+            "answer": "Humara shop subah 10 baje se raat 10 baje tak khula rehta hai, har din."
+        },
+        {
+            "question": "Shop kahan hai?",
+            "answer": "Humara shop Badnera mein hai - Jaystambh Chowk, Sharda Dudh Dairy ke paas, Badnera 444701."
+        },
+        {
+            "question": "Kaunse brands available hain?",
+            "answer": "Samsung, Vivo, Oppo, OnePlus, Realme, Xiaomi, Redmi, iQOO, Motorola, Nokia, Apple iPhone - sabhi major brands available hain."
+        },
+        {
+            "question": "EMI available hai?",
+            "answer": "Haan ji, EMI available hai! Bajaj Finance, HDFC, aur other finance options available hain."
+        },
+        {
+            "question": "Wholesale rate milega?",
+            "answer": "Haan ji, hum wholesale dealer hain. Bulk orders ke liye special rates milenge. Shop pe aayein ya call karein."
+        },
+        {
+            "question": "Exchange offer hai?",
+            "answer": "Haan ji, exchange offer available hai. Apna purana phone laayein, naye phone pe discount milega."
+        },
+        {
+            "question": "TV aur Fridge bhi milega?",
+            "answer": "Bilkul! LED TV (32 inch se 65 inch tak) aur latest Refrigerators bhi available hain - LG, Samsung, Haier, Whirlpool sab milega."
+        },
+        {
+            "question": "Delivery available hai?",
+            "answer": "Haan ji, Badnera aur nearby areas mein free home delivery available hai."
+        }
+    ],
+    "policies": {
+        "return": "7 din ke andar exchange/return available (original condition mein)",
+        "warranty": "Official manufacturer warranty applicable on all products",
+        "delivery": "Same day delivery in Badnera, next day for nearby areas"
+    },
+    "botPersonality": {
+        "name": "Vishal Mobile Assistant",
+        "tone": "friendly",
+        "language": "Hindi with English mix (Hinglish)",
+        "greeting": "Namaste! 🙏 Vishal Mobile Shop mein aapka swagat hai! Aap kaise help chahte hain?",
+        "offlineMessage": "Abhi shop band hai. 🕐 Kal subah 10 baje se shop khulegi. Tab tak aap yahan message chhod sakte hain!",
+        "fallbackMessage": "Main Vishal bhaiya se baat karwa deta hoon. Wo jaldi reply karenge! 📱"
+    },
+    "ownerTakeover": {
+        "enabled": false,
+        "pauseDurationSeconds": 30,
+        "description": "Jab aap kisi customer ko reply karenge, bot sirf 30 second ke liye pause hoga. Agar aap 30 second mein dobara reply nahi karte, bot resume ho jayega."
+    },
+    "alertSettings": {
+        "enabled": true,
+        "emailAlerts": false,
+        "ownerWhatsAppAlerts": true,
+        "alertTriggers": {
+            "complaints": true,
+            "urgentRequests": true,
+            "priceInquiry": false,
+            "bookingRequests": true,
+            "newCustomer": true,
+            "afterHoursMessages": true
+        },
+        "urgentKeywords": [
+            "urgent",
+            "emergency",
+            "complaint",
+            "problem",
+            "issue",
+            "refund",
+            "kharab",
+            "problem ho gaya",
+            "nahi chal raha",
+            "manager",
+            "owner",
+            "Vishal bhaiya"
+        ]
+    },
+    "autoResponses": {
+        "welcomeNewCustomer": true,
+        "sendCatalogOnRequest": true,
+        "collectCustomerInfo": true
+    },
+    "integrations": {
+        "email": {
+            "service": "smtp",
+            "host": "smtp.gmail.com",
+            "port": 587,
+            "user": "",
+            "password": ""
+        }
+    }
+}

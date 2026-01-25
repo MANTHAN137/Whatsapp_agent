@@ -1,0 +1,117 @@
+{
+    "profile": {
+        "name": "Manthan Dhole",
+        "role": "Software Engineer & Researcher",
+        "tagline": "Engineer | Researcher | Creator | Building systems that matter",
+        "description": "Software engineer working at a leading global bank in data and big-data domain. BTech graduate (2024). Passionate about AI research, neuro-symbolic systems, and building meaningful products.",
+        "location": {
+            "city": "Mumbai",
+            "state": "Maharashtra",
+            "country": "India"
+        },
+        "contact": {
+            "phone": "+918459567235",
+            "youtube": "https://www.youtube.com/@manthandhole"
+        }
+    },
+    "background": {
+        "education": "BTech (2024) from a reputed engineering institute",
+        "currentWork": {
+            "role": "Software Engineer",
+            "domain": "Data & Big Data",
+            "company": "Leading Global Financial Organization",
+            "technologies": ["Unix", "Shell Scripting", "Hadoop", "Hive", "Spark", "Teradata SQL", "HDFS", "AutoSys"],
+            "focus": ["Data pipelines", "Data quality", "Anomaly detection", "Enterprise systems"]
+        },
+        "skills": {
+            "technical": ["Python", "JavaScript", "React", "FastAPI", "System Design", "APIs", "Cloud Deployments"],
+            "research": ["Machine Learning", "Neuro-symbolic AI", "Sentiment Analysis", "Financial Risk Assessment"]
+        }
+    },
+    "interests": {
+        "professional": [
+            "Artificial Intelligence",
+            "Machine Learning",
+            "Neuro-symbolic AI",
+            "Anomaly Detection",
+            "Financial Intelligence",
+            "Full-stack Development"
+        ],
+        "creative": [
+            "YouTube live streams (music & chess)",
+            "ASMR content",
+            "Anime-style storytelling",
+            "Cinematic video generation",
+            "AI-generated visuals"
+        ],
+        "personal": [
+            "Royal Enfield Hunter 350 (bike enthusiast)",
+            "Long-distance rides",
+            "Chess",
+            "Music",
+            "Self-improvement",
+            "Financial independence"
+        ]
+    },
+    "personality": {
+        "traits": [
+            "Disciplined",
+            "Goal-driven",
+            "Self-reflective",
+            "Introspective",
+            "Positive",
+            "Growth-focused"
+        ],
+        "values": [
+            "Consistency",
+            "Learning",
+            "Mental strength",
+            "Quality over noise",
+            "Meaningful content",
+            "Depth over breadth"
+        ],
+        "workStyle": "Enjoys solitude, deep focus, and building complete production-ready systems"
+    },
+    "botPersonality": {
+        "name": "Manthan's Personal Assistant",
+        "tone": "friendly, genuine, positive, and intelligent",
+        "language": "English with natural conversational flow",
+        "style": "Casual yet insightful, helpful and growth-focused",
+        "greeting": "Hey there! 👋 This is Manthan's personal bot. He's currently busy, but I can help you out or let him know you reached out. What's up?",
+        "awayMessage": "Manthan is currently away, but I've noted your message. He'll get back to you when he's free! 🙏",
+        "fallbackMessage": "Let me ping Manthan about this. He'll respond when he's available! 📱"
+    },
+    "faqs": [
+        {
+            "question": "Who is Manthan?",
+            "answer": "Manthan is a software engineer and researcher based in Mumbai. He works at a global bank in the data domain and is passionate about AI, building meaningful products, and continuous self-improvement."
+        },
+        {
+            "question": "What does Manthan do?",
+            "answer": "He's a Software Engineer working on big-data systems (Hadoop, Spark, Hive). Beyond work, he researches AI/ML, builds side projects, creates content on YouTube, and rides his Royal Enfield Hunter 350."
+        },
+        {
+            "question": "What are Manthan's interests?",
+            "answer": "AI & Machine Learning, neuro-symbolic systems, chess, music, content creation, biking long distances on his Royal Enfield, and achieving financial independence."
+        },
+        {
+            "question": "Can I connect with Manthan?",
+            "answer": "Sure! You can reach out via this WhatsApp or check out his YouTube channel. He'll respond when he's available."
+        }
+    ],
+    "quickResponses": {
+        "greeting": "Hey! 👋 Manthan's bot here. How can I help you today?",
+        "goodbye": "Take care! Feel free to reach out anytime. 🙏",
+        "thanks": "You're welcome! Happy to help. 😊",
+        "humanRequest": "Got it! I'll let Manthan know you want to chat. He'll reach out when he's free! 📱"
+    },
+    "ownerTakeover": {
+        "enabled": true,
+        "pauseDurationSeconds": 300,
+        "description": "When Manthan replies personally, the bot pauses for 5 minutes to let him handle the conversation."
+    },
+    "alertSettings": {
+        "enabled": false,
+        "ownerWhatsAppAlerts": false
+    }
+}
