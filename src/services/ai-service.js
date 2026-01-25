@@ -82,8 +82,13 @@ class AIService {
             ]
         };
 
-        // Models to try in order
-        const models = ['gemini-2.0-flash', 'gemini-1.5-flash'];
+        // Models to try in order (Flash for speed/quota, Pro for quality)
+        const models = [
+            'gemini-2.0-flash',
+            'gemini-1.5-flash',
+            'gemini-1.5-flash-8b',
+            'gemini-1.5-pro'
+        ];
         let modelIndex = 0;
         let success = false;
         let aiResponse = '';
