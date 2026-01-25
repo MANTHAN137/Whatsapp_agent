@@ -62,6 +62,10 @@ class ConfigLoader {
         return this.config?.alertSettings || {};
     }
 
+    get knowledgeBase() {
+        return this.config?.knowledgeBase || [];
+    }
+
     // Legacy accessors for compatibility
     get business() {
         return {

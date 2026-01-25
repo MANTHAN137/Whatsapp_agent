@@ -30,7 +30,7 @@ class AIService {
     async generateResponse(customerId, userMessage) {
         // Check for quick responses first
         const intents = conversationService.analyzeIntent(userMessage);
-        const quickResponse = conversationService.getQuickResponse(intents);
+        const quickResponse = conversationService.getQuickResponse(intents, userMessage);
 
         if (quickResponse) {
             conversationService.addMessage(customerId, 'user', userMessage);
@@ -159,6 +159,18 @@ class AIService {
 
         // If all models and keys fail, return fallback
         console.error('❌ All Models & API keys failed or exhausted.');
+
+        // Try offline knowledge base as last resort
+        const offlineMatch = conversationService.findMatchingKnowledge(userMessage);
+        if (offlineMatch) {
+            conversationService.addMessage(customerId, 'assistant', offlineMatch);
+            return {
+                response: offlineMatch,
+                isQuickResponse: true,
+                isError: true, // Marked as error so we know AI failed
+                error: 'AI failed, used offline matches'
+            };
+        }
 
         const fallback = this.getFallbackResponse(intents);
         conversationService.addMessage(customerId, 'assistant', fallback);

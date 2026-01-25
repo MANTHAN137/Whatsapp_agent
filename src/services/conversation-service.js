@@ -221,8 +221,47 @@ class ConversationService {
         return intents;
     }
 
-    // Get quick reply based on intent
-    getQuickResponse(intents) {
+    // Find best match from knowledge base (Offline Brain)
+    findMatchingKnowledge(message) {
+        const lowerMessage = message.toLowerCase();
+        const kb = config.knowledgeBase;
+
+        // Find best match based on keyword overlap
+        let bestMatch = null;
+        let maxScore = 0;
+
+        for (const entry of kb) {
+            let score = 0;
+            for (const pattern of entry.patterns) {
+                if (lowerMessage.includes(pattern.toLowerCase())) {
+                    score++;
+                }
+            }
+
+            // Bonus for exact matches or high overlap
+            if (score > maxScore) {
+                maxScore = score;
+                bestMatch = entry;
+            }
+        }
+
+        // Return match only if confidence is sufficient
+        if (bestMatch && maxScore > 0) {
+            return bestMatch.answer;
+        }
+
+        return null;
+    }
+
+    // Get quick reply based on intent or knowledge base
+    getQuickResponse(intents, message) {
+        // 1. Check Offline Knowledge Base first (Smart Fallback)
+        if (message) {
+            const kbMatch = this.findMatchingKnowledge(message);
+            if (kbMatch) return kbMatch;
+        }
+
+        // 2. Check hardcoded intents
         const p = config.profile;
         const quick = config.quickResponses;
 
@@ -230,6 +269,9 @@ class ConversationService {
             let response = `📱 *Manthan's Contact*\n`;
             if (p.contact?.youtube) {
                 response += `🎬 YouTube: ${p.contact.youtube}\n`;
+            }
+            if (p.contact?.instagram) {
+                response += `📸 Instagram: ${p.contact.instagram}\n`;
             }
             response += `\nOr just drop a message here and he'll get back to you! 👍`;
             return response;
