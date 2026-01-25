@@ -108,14 +108,6 @@ async function startBot() {
             console.log(qrUrl);
             console.log('');
 
-            // Save QR for admin panel
-            const qrDataUrl = await QRCode.toDataURL(qr);
-            const qrStatusFile = path.join(__dirname, 'logs', 'qr-status.json');
-            fs.writeFileSync(qrStatusFile, JSON.stringify({
-                status: 'waiting_for_scan',
-                qrCode: qrDataUrl,
-                timestamp: new Date().toISOString()
-            }));
         }
 
         if (connection === 'close') {
@@ -131,11 +123,7 @@ async function startBot() {
             console.log('═'.repeat(50));
             console.log('');
 
-            // Clear QR status
-            const qrStatusFile = path.join(__dirname, 'logs', 'qr-status.json');
-            if (fs.existsSync(qrStatusFile)) {
-                fs.unlinkSync(qrStatusFile);
-            }
+
 
             console.log(`🎯 ${config.profile.tagline || 'Personal AI Assistant'}`);
             console.log('');
