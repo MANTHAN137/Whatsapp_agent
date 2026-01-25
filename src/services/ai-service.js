@@ -8,9 +8,22 @@ const conversationService = require('./conversation-service');
 
 class AIService {
     constructor() {
-        this.apiKey = process.env.GEMINI_API_KEY;
+        // Support multiple keys separated by comma or space
+        const keys = (process.env.GEMINI_API_KEY || '').split(/[, ]+/).filter(k => k);
+        this.apiKeys = keys.length > 0 ? keys : [''];
+        this.currentKeyIndex = 0;
         this.model = 'gemini-2.0-flash';
-        this.apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${this.model}:generateContent`;
+    }
+
+    // Get current API key
+    get apiKey() {
+        return this.apiKeys[this.currentKeyIndex];
+    }
+
+    // Rotate to next API key
+    rotateKey() {
+        this.currentKeyIndex = (this.currentKeyIndex + 1) % this.apiKeys.length;
+        console.log(`🔄 Switching to API Key #${this.currentKeyIndex + 1}`);
     }
 
     // Generate AI response with conversation context
@@ -69,44 +82,66 @@ class AIService {
             ]
         };
 
-        try {
-            const response = await fetch(`${this.apiUrl}?key=${this.apiKey}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(requestBody)
-            });
+        // Retry logic for key rotation
+        let attempt = 0;
+        const maxAttempts = this.apiKeys.length;
 
-            const data = await response.json();
+        while (attempt < maxAttempts) {
+            try {
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${this.model}:generateContent`;
+                const response = await fetch(`${apiUrl}?key=${this.apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(requestBody)
+                });
 
-            if (data.error) {
-                throw new Error(data.error.message);
+                const data = await response.json();
+
+                if (data.error) {
+                    // If quota exceeded or rate limit, throw error to trigger rotation
+                    if (data.error.code === 429 || data.error.message.includes('quota') || data.error.message.includes('limit')) {
+                        throw new Error('QUOTA_EXCEEDED');
+                    }
+                    throw new Error(data.error.message);
+                }
+
+                const aiResponse = data.candidates[0].content.parts[0].text;
+
+                // Store AI response in history
+                conversationService.addMessage(customerId, 'assistant', aiResponse);
+
+                return {
+                    response: aiResponse,
+                    isQuickResponse: false,
+                    intents
+                };
+
+            } catch (error) {
+                console.error(`❌ AI Attempt ${attempt + 1} Failed:`, error.message);
+
+                if (error.message === 'QUOTA_EXCEEDED' || error.message.includes('quota')) {
+                    console.log(`⚠️ Quota exceeded on key #${this.currentKeyIndex + 1}. Rotating...`);
+                    this.rotateKey();
+                    attempt++;
+                } else {
+                    // Non-quota error, break and fallback
+                    break;
+                }
             }
-
-            const aiResponse = data.candidates[0].content.parts[0].text;
-
-            // Store AI response in history
-            conversationService.addMessage(customerId, 'assistant', aiResponse);
-
-            return {
-                response: aiResponse,
-                isQuickResponse: false,
-                intents
-            };
-
-        } catch (error) {
-            console.error('❌ AI Service Error:', error.message);
-
-            // Return fallback response
-            const fallback = this.getFallbackResponse(intents);
-            conversationService.addMessage(customerId, 'assistant', fallback);
-
-            return {
-                response: fallback,
-                isQuickResponse: false,
-                isError: true,
-                error: error.message
-            };
         }
+
+        // If all keys fail, return fallback
+        console.error('❌ All API keys failed or exhausted.');
+
+        const fallback = this.getFallbackResponse(intents);
+        conversationService.addMessage(customerId, 'assistant', fallback);
+
+        return {
+            response: fallback,
+            isQuickResponse: false,
+            isError: true,
+            error: 'All API keys exhausted'
+        };
     }
 
     // Generate fallback response based on intent
