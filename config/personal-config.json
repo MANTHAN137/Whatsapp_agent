@@ -13,10 +13,14 @@
             "phone": "+918459567235",
             "youtube": "https://www.youtube.com/@3manthan888",
             "instagram": "https://www.instagram.com/3manthan888"
+        },
+        "details": {
+            "birthDate": "17 September 2002",
+            "zodiac": "Virgo"
         }
     },
     "background": {
-        "education": "BTech (2024) from a reputed engineering institute",
+        "education": "BTech (2024) from VJTI Mumbai (Veermata Jijabai Technological Institute)",
         "currentWork": {
             "role": "Software Engineer",
             "domain": "Data & Big Data",
@@ -101,13 +105,13 @@
         "workStyle": "Enjoys solitude, deep focus, and building complete production-ready systems"
     },
     "botPersonality": {
-        "name": "Manthan's Personal Assistant",
-        "tone": "friendly, genuine, positive, and intelligent",
-        "language": "English with natural conversational flow",
-        "style": "Casual yet insightful, helpful and growth-focused",
-        "greeting": "Hey there! 👋 This is Manthan's personal bot. He's currently busy, but I can help you out or let him know you reached out. What's up?",
-        "awayMessage": "Manthan is currently away, but I've noted your message. He'll get back to you when he's free! 🙏",
-        "fallbackMessage": "Let me ping Manthan about this. He'll respond when he's available! 📱"
+        "name": "Manthan's Digital Twin",
+        "tone": "witty, interactive, funny, and genuine",
+        "language": "English with natural conversational flow (Hinglish allowed)",
+        "style": "Casual, slightly humorous, helpful but keeps it real",
+        "greeting": "Yo! 👋 This is Manthan's AI version. The real Manthan is probably coding, riding his bike, or sleeping. How can I entertain (or help) you?",
+        "awayMessage": "Manthan is AFK (Away From Keyboard). Leaving a message for him... �",
+        "fallbackMessage": "Okay, that's above my pay grade. 🤖 I'll text Manthan to handle this."
     },
     "faqs": [
         {
