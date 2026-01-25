@@ -82,56 +82,78 @@ class AIService {
             ]
         };
 
-        // Retry logic for key rotation
-        let attempt = 0;
-        const maxAttempts = this.apiKeys.length;
+        // Models to try in order
+        const models = ['gemini-2.0-flash', 'gemini-1.5-flash'];
+        let modelIndex = 0;
+        let success = false;
+        let aiResponse = '';
 
-        while (attempt < maxAttempts) {
-            try {
-                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${this.model}:generateContent`;
-                const response = await fetch(`${apiUrl}?key=${this.apiKey}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(requestBody)
-                });
+        // Try each model
+        while (modelIndex < models.length && !success) {
+            this.model = models[modelIndex];
 
-                const data = await response.json();
+            // For each model, try all keys
+            let attempt = 0;
+            this.currentKeyIndex = 0; // Reset key index for each new model
+            const maxAttempts = this.apiKeys.length;
 
-                if (data.error) {
-                    // If quota exceeded or rate limit, throw error to trigger rotation
-                    if (data.error.code === 429 || data.error.message.includes('quota') || data.error.message.includes('limit')) {
-                        throw new Error('QUOTA_EXCEEDED');
+            while (attempt < maxAttempts) {
+                try {
+                    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${this.model}:generateContent`;
+                    const response = await fetch(`${apiUrl}?key=${this.apiKey}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(requestBody)
+                    });
+
+                    const data = await response.json();
+
+                    if (data.error) {
+                        // If quota exceeded or rate limit, throw error to trigger rotation
+                        if (data.error.code === 429 || data.error.message.includes('quota') || data.error.message.includes('limit')) {
+                            throw new Error('QUOTA_EXCEEDED');
+                        }
+                        throw new Error(data.error.message);
                     }
-                    throw new Error(data.error.message);
-                }
 
-                const aiResponse = data.candidates[0].content.parts[0].text;
+                    aiResponse = data.candidates[0].content.parts[0].text;
+                    success = true;
+                    break; // Success!
 
-                // Store AI response in history
-                conversationService.addMessage(customerId, 'assistant', aiResponse);
+                } catch (error) {
+                    console.error(`❌ [${this.model}] Key Attempt ${attempt + 1} Failed:`, error.message);
 
-                return {
-                    response: aiResponse,
-                    isQuickResponse: false,
-                    intents
-                };
-
-            } catch (error) {
-                console.error(`❌ AI Attempt ${attempt + 1} Failed:`, error.message);
-
-                if (error.message === 'QUOTA_EXCEEDED' || error.message.includes('quota')) {
-                    console.log(`⚠️ Quota exceeded on key #${this.currentKeyIndex + 1}. Rotating...`);
-                    this.rotateKey();
-                    attempt++;
-                } else {
-                    // Non-quota error, break and fallback
-                    break;
+                    if (error.message === 'QUOTA_EXCEEDED' || error.message.includes('quota')) {
+                        console.log(`⚠️ Quota exceeded on key #${this.currentKeyIndex + 1}. Rotating key...`);
+                        this.rotateKey();
+                        attempt++;
+                    } else {
+                        // Non-quota error, move to next model directly if possible or break
+                        break;
+                    }
                 }
             }
+
+            if (success) break;
+
+            // If all keys failed for this model, switch to next model
+            console.log(`⚠️ All keys failed for model ${this.model}. Switching model...`);
+            modelIndex++;
         }
 
-        // If all keys fail, return fallback
-        console.error('❌ All API keys failed or exhausted.');
+        if (success) {
+            // Store AI response in history
+            conversationService.addMessage(customerId, 'assistant', aiResponse);
+
+            return {
+                response: aiResponse,
+                isQuickResponse: false,
+                intents
+            };
+        }
+
+        // If all models and keys fail, return fallback
+        console.error('❌ All Models & API keys failed or exhausted.');
 
         const fallback = this.getFallbackResponse(intents);
         conversationService.addMessage(customerId, 'assistant', fallback);
@@ -140,7 +162,7 @@ class AIService {
             response: fallback,
             isQuickResponse: false,
             isError: true,
-            error: 'All API keys exhausted'
+            error: 'All API keys and models exhausted'
         };
     }
 
