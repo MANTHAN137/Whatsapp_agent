@@ -27,7 +27,7 @@ class AIService {
     }
 
     // Generate AI response with conversation context
-    async generateResponse(customerId, userMessage) {
+    async generateResponse(customerId, userMessage, isGroup = false) {
         // Check for quick responses first
         const intents = conversationService.analyzeIntent(userMessage);
         const quickResponse = conversationService.getQuickResponse(intents, userMessage);
@@ -51,13 +51,16 @@ class AIService {
         // Build system prompt
         const systemPrompt = config.generateSystemPrompt();
 
-        // Check if new contact
-        const isNew = conversationService.isNewCustomer(customerId);
-        const newContactPrompt = isNew
-            ? 'This is a NEW person reaching out - be extra welcoming and friendly!'
-            : '';
+        // Context modifications
+        let contextNote = '';
+        if (isGroup) {
+            contextNote = 'NOTE: You are in a GROUP CHAT. Keep replies extremely short (1 sentence). Be witty.';
+        } else {
+            const isNew = conversationService.isNewCustomer(customerId);
+            if (isNew) contextNote = 'This is a NEW person reaching out - be extra welcoming and friendly!';
+        }
 
-        const fullSystemPrompt = `${systemPrompt}\n\n${newContactPrompt}`;
+        const fullSystemPrompt = `${systemPrompt}\n\n${contextNote}`;
 
         // Prepare request
         const requestBody = {

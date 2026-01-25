@@ -148,10 +148,28 @@ async function startBot() {
             // Skip status updates
             if (sender === 'status@broadcast') continue;
 
-            // Skip group messages (personal bot)
+            // ========================================
+            // GROUP MESSAGE HANDLING
+            // ========================================
             if (isGroup) {
-                console.log(`   ⏭️ Group message - skipping (personal bot)`);
-                continue;
+                const messageText = getMessageText(msg);
+
+                // Need to find bot's JID to check for mentions
+                const botJid = sock.user?.id?.replace(/:.*@/, '@') || state.creds.me?.id?.replace(/:.*@/, '@');
+
+                // Check if mentioned or quoted
+                const isMentioned = msg.message?.extendedTextMessage?.contextInfo?.mentionedJid?.includes(botJid);
+                const isQuoted = msg.message?.extendedTextMessage?.contextInfo?.participant === botJid;
+
+                // Also check if text contains "Manthan" or "Bot" (case insensitive)
+                const isNameMentioned = messageText && /manthan|bot/i.test(messageText);
+
+                if (!isMentioned && !isQuoted && !isNameMentioned) {
+                    console.log(`   ⏭️ Group message - ignored (no mention/quote)`);
+                    continue;
+                }
+
+                console.log(`   🔔 Group Mention/Quote detected!`);
             }
 
             // ========================================
@@ -173,7 +191,7 @@ async function startBot() {
                     } else {
                         conversationService.updateOwnerActivity(sender);
                         const remainingTime = Math.ceil(conversationService.getOwnerTakeoverTimeRemaining(sender) / 60000);
-                        console.log(`👤 Manthan replied to ${contactPhone} - Bot paused for ${remainingTime} min`);
+                        console.log(`👤 Manthan replied - Bot paused for ${remainingTime} min for ${contactPhone}`);
                     }
                 }
                 continue;
@@ -189,7 +207,11 @@ async function startBot() {
 
             const phoneNumber = formatPhoneNumber(sender);
             console.log('');
-            console.log(`📩 ${phoneNumber}: ${messageText}`);
+            if (isGroup) {
+                console.log(`👥 Group Msg from ${phoneNumber}: ${messageText}`);
+            } else {
+                console.log(`📩 Private Msg from ${phoneNumber}: ${messageText}`);
+            }
 
             // Check if Manthan is handling this conversation
             if (conversationService.isOwnerHandling(sender)) {
@@ -201,14 +223,16 @@ async function startBot() {
 
             try {
                 // Get AI response
-                const result = await aiService.generateResponse(sender, messageText);
+                // For groups, pass extra context
+                const result = await aiService.generateResponse(sender, messageText, isGroup);
 
                 // Simulate typing for natural feel
                 const typingDelay = getTypingDelay(result.response.length);
                 await simulateTyping(sock, sender, typingDelay);
 
                 // Send response
-                await sock.sendMessage(sender, { text: result.response });
+                // For groups, quote the original message to keep context clear
+                await sock.sendMessage(sender, { text: result.response }, { quoted: msg });
 
                 console.log(`✅ Replied ${result.isQuickResponse ? '(Quick)' : '(AI)'}`);
 
@@ -224,11 +248,11 @@ async function startBot() {
 
             } catch (error) {
                 console.error(`❌ Error: ${error.message}`);
-
-                // Send fallback message
-                const fallbackMessage = `Hey! Thanks for reaching out. 🙏\n\nManthan will get back to you soon!`;
-
-                await sock.sendMessage(sender, { text: fallbackMessage });
+                // Don't send fallback in groups to avoid spam
+                if (!isGroup) {
+                    const fallbackMessage = `Hey! Thanks for reaching out. 🙏\n\nManthan will get back to you soon!`;
+                    await sock.sendMessage(sender, { text: fallbackMessage });
+                }
             }
 
             console.log('─'.repeat(50));
