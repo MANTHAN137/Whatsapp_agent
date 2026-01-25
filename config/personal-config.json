@@ -11,7 +11,8 @@
         },
         "contact": {
             "phone": "+918459567235",
-            "youtube": "https://www.youtube.com/@manthandhole"
+            "youtube": "https://www.youtube.com/@3manthan888",
+            "instagram": "https://www.instagram.com/3manthan888"
         }
     },
     "background": {
@@ -20,12 +21,39 @@
             "role": "Software Engineer",
             "domain": "Data & Big Data",
             "company": "Leading Global Financial Organization",
-            "technologies": ["Unix", "Shell Scripting", "Hadoop", "Hive", "Spark", "Teradata SQL", "HDFS", "AutoSys"],
-            "focus": ["Data pipelines", "Data quality", "Anomaly detection", "Enterprise systems"]
+            "technologies": [
+                "Unix",
+                "Shell Scripting",
+                "Hadoop",
+                "Hive",
+                "Spark",
+                "Teradata SQL",
+                "HDFS",
+                "AutoSys"
+            ],
+            "focus": [
+                "Data pipelines",
+                "Data quality",
+                "Anomaly detection",
+                "Enterprise systems"
+            ]
         },
         "skills": {
-            "technical": ["Python", "JavaScript", "React", "FastAPI", "System Design", "APIs", "Cloud Deployments"],
-            "research": ["Machine Learning", "Neuro-symbolic AI", "Sentiment Analysis", "Financial Risk Assessment"]
+            "technical": [
+                "Python",
+                "JavaScript",
+                "React",
+                "FastAPI",
+                "System Design",
+                "APIs",
+                "Cloud Deployments"
+            ],
+            "research": [
+                "Machine Learning",
+                "Neuro-symbolic AI",
+                "Sentiment Analysis",
+                "Financial Risk Assessment"
+            ]
         }
     },
     "interests": {
