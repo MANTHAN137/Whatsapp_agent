@@ -1,34 +1,26 @@
 {
-  "name": "whatsapp-business-bot",
-  "version": "2.0.0",
-  "description": "Professional WhatsApp Business Bot - AI-powered customer service solution",
+  "name": "manthan-whatsapp-bot",
+  "version": "3.0.0",
+  "description": "Manthan's Personal WhatsApp Bot - AI-powered assistant",
   "main": "bot.js",
   "scripts": {
-    "start": "node start.js",
-    "bot": "node bot.js",
-    "admin": "node admin-server.js",
-    "dev": "node start.js"
+    "start": "node bot.js"
   },
   "keywords": [
     "whatsapp",
     "bot",
     "gemini",
     "ai",
-    "business",
-    "customer-service"
+    "personal-assistant"
   ],
-  "author": "Antigravity",
+  "author": "Manthan Dhole",
   "license": "ISC",
   "engines": {
     "node": ">=20.0.0"
   },
   "dependencies": {
-    "@google/generative-ai": "^0.24.1",
     "@whiskeysockets/baileys": "^7.0.0-rc.9",
     "dotenv": "^17.2.3",
-    "nodemailer": "^6.10.1",
-    "qrcode": "^1.5.4",
-    "qrcode-terminal": "^0.12.0",
-    "whatsapp-web.js": "^1.34.4"
+    "qrcode": "^1.5.4"
   }
 }
