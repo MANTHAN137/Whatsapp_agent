@@ -15,161 +15,160 @@ class AIService {
 
     // Generate AI response with conversation context
     async generateResponse(customerId, userMessage, isGroup = false) {
-        // --- LAYER 1: FASTEST LOCAL PATTERNS (Regex) ---
-        // Check for quick responses first (offline intelligence)
-        const intents = conversationService.analyzeIntent(userMessage);
-
-        const offlineMatch = conversationService.findMatchingKnowledge(userMessage);
-        if (offlineMatch) {
-            conversationService.addMessage(customerId, 'user', userMessage);
-            conversationService.addMessage(customerId, 'assistant', offlineMatch);
-            return {
-                response: offlineMatch,
-                isQuickResponse: true,
-                intents
-            };
-        }
-
-        const quickResponse = conversationService.getQuickResponse(intents, userMessage);
-        if (quickResponse) {
-            conversationService.addMessage(customerId, 'user', userMessage);
-            conversationService.addMessage(customerId, 'assistant', quickResponse);
-            return {
-                response: quickResponse,
-                isQuickResponse: true,
-                intents
-            };
-        }
-
-        // --- LAYER 2: INTELLIGENT LOCAL NLP (Node-NLP) ---
-        // Uses trained model to understand context even if phrasing varies
-        const nlpResponse = await nlpService.process(userMessage);
-        if (nlpResponse) {
-            // console.log('🧠 NLP handled this request!');
-            conversationService.addMessage(customerId, 'user', userMessage);
-            conversationService.addMessage(customerId, 'assistant', nlpResponse);
-            return {
-                response: nlpResponse,
-                isQuickResponse: true,
-                source: 'NLP',
-                intents
-            };
-        }
-
-        // --- LAYER 3: CLOUD INTELLIGENCE (Gemini AI) ---
-        // If local brains fail/not confident, ask the big brain.
-
-        // Add user message to history
+        // Add user message to history immediately
         conversationService.addMessage(customerId, 'user', userMessage);
 
-        // Get conversation history
-        const history = conversationService.getFormattedHistory(customerId);
+        const intents = conversationService.analyzeIntent(userMessage);
 
-        // Build system prompt
-        const systemPrompt = config.generateSystemPrompt();
+        // --- LAYER 1: CLOUD INTELLIGENCE (Gemini AI) - FIRST PREFERENCE ---
+        try {
+            // Get conversation history (now includes the latest message)
+            const history = conversationService.getFormattedHistory(customerId);
 
-        // Context modifications
-        let contextNote = '';
-        if (isGroup) {
-            contextNote = 'NOTE: You are in a GROUP CHAT. Keep replies extremely short (1 sentence). Be witty.';
-        } else {
-            const isNew = conversationService.isNewCustomer(customerId);
-            if (isNew) contextNote = 'This is a NEW person reaching out - be extra welcoming and friendly!';
-        }
+            // Build system prompt
+            const systemPrompt = config.generateSystemPrompt();
 
-        const fullSystemPrompt = `${systemPrompt}\n\n${contextNote}`;
-
-        // Prepare request
-        const requestBody = {
-            contents: history,
-            systemInstruction: {
-                parts: [{ text: fullSystemPrompt }]
-            },
-            generationConfig: {
-                temperature: 0.8,
-                maxOutputTokens: 256,
-                topP: 0.9
-            },
-            safetySettings: [
-                {
-                    category: "HARM_CATEGORY_HARASSMENT",
-                    threshold: "BLOCK_MEDIUM_AND_ABOVE"
-                },
-                {
-                    category: "HARM_CATEGORY_HATE_SPEECH",
-                    threshold: "BLOCK_MEDIUM_AND_ABOVE"
-                }
-            ]
-        };
-
-        // Models to try in order (Tested & Confirmed)
-        // gemini-2.5-flash is currently the most stable for this key
-        const models = [
-            'gemini-2.5-flash',
-            'gemini-flash-latest',
-            'gemini-2.0-flash'
-        ];
-
-        let modelIndex = 0;
-        let success = false;
-        let aiResponse = '';
-
-        // Try models sequentially
-        while (modelIndex < models.length && !success) {
-            this.model = models[modelIndex];
-
-            try {
-                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${this.model}:generateContent`;
-                const response = await fetch(`${apiUrl}?key=${this.apiKey}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(requestBody)
-                });
-
-                const data = await response.json();
-
-                if (data.error) {
-                    throw new Error(data.error.message);
-                }
-
-                if (data.candidates && data.candidates[0] && data.candidates[0].content) {
-                    aiResponse = data.candidates[0].content.parts[0].text;
-                    success = true;
-                } else {
-                    throw new Error('Invalid response structure');
-                }
-
-            } catch (error) {
-                console.error(`❌ [${this.model}] AI Request Failed:`, error.message);
-                modelIndex++; // Try next model
+            // Context modifications
+            let contextNote = '';
+            if (isGroup) {
+                contextNote = 'NOTE: You are in a GROUP CHAT. Keep replies extremely short (1 sentence). Be witty.';
+            } else {
+                const isNew = conversationService.isNewCustomer(customerId);
+                if (isNew) contextNote = 'This is a NEW person reaching out - be extra welcoming and friendly!';
             }
-        }
 
-        if (success) {
-            // Store AI response in history
-            conversationService.addMessage(customerId, 'assistant', aiResponse);
+            const fullSystemPrompt = `${systemPrompt}\n\n${contextNote}`;
+
+            // Prepare request
+            const requestBody = {
+                contents: history,
+                systemInstruction: {
+                    parts: [{ text: fullSystemPrompt }]
+                },
+                generationConfig: {
+                    temperature: 0.8,
+                    maxOutputTokens: 256,
+                    topP: 0.9
+                },
+                safetySettings: [
+                    {
+                        category: "HARM_CATEGORY_HARASSMENT",
+                        threshold: "BLOCK_MEDIUM_AND_ABOVE"
+                    },
+                    {
+                        category: "HARM_CATEGORY_HATE_SPEECH",
+                        threshold: "BLOCK_MEDIUM_AND_ABOVE"
+                    }
+                ]
+            };
+
+            // Models to try in order
+            const models = [
+                'gemini-2.5-flash',
+                'gemini-flash-latest',
+                'gemini-2.0-flash'
+            ];
+
+            let modelIndex = 0;
+            let success = false;
+            let aiResponse = '';
+
+            // Try models sequentially
+            while (modelIndex < models.length && !success) {
+                this.model = models[modelIndex];
+
+                try {
+                    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${this.model}:generateContent`;
+                    const response = await fetch(`${apiUrl}?key=${this.apiKey}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(requestBody)
+                    });
+
+                    const data = await response.json();
+
+                    if (data.error) {
+                        // Check for quota exceeded or other specific errors if needed
+                        throw new Error(data.error.message);
+                    }
+
+                    if (data.candidates && data.candidates[0] && data.candidates[0].content) {
+                        aiResponse = data.candidates[0].content.parts[0].text;
+                        success = true;
+                    } else {
+                        throw new Error('Invalid response structure');
+                    }
+
+                } catch (error) {
+                    console.error(`❌ [${this.model}] AI Request Failed:`, error.message);
+                    modelIndex++; // Try next model
+                }
+            }
+
+            if (success) {
+                // Store AI response in history
+                conversationService.addMessage(customerId, 'assistant', aiResponse);
+
+                return {
+                    response: aiResponse,
+                    isQuickResponse: false,
+                    intents
+                };
+            }
+
+            // If we loop through all models and fail, throw to trigger fallback
+            throw new Error('All AI models failed');
+
+        } catch (apiError) {
+            console.error('⚠️ API Logic Failed, switching to Local Fallbacks:', apiError.message);
+
+            // --- LAYER 2: LOCAL FALLBACKS (Regex -> KB -> NLP) ---
+
+            // 1. Check Offline Knowledge Base
+            const offlineMatch = conversationService.findMatchingKnowledge(userMessage);
+            if (offlineMatch) {
+                conversationService.addMessage(customerId, 'assistant', offlineMatch);
+                return {
+                    response: offlineMatch,
+                    isQuickResponse: true,
+                    intents
+                };
+            }
+
+            // 2. Check Quick Responses
+            const quickResponse = conversationService.getQuickResponse(intents, userMessage);
+            if (quickResponse) {
+                conversationService.addMessage(customerId, 'assistant', quickResponse);
+                return {
+                    response: quickResponse,
+                    isQuickResponse: true,
+                    intents
+                };
+            }
+
+            // 3. Check NLP Service (The "NLP thing")
+            const nlpResponse = await nlpService.process(userMessage);
+            if (nlpResponse) {
+                conversationService.addMessage(customerId, 'assistant', nlpResponse);
+                return {
+                    response: nlpResponse,
+                    isQuickResponse: true,
+                    source: 'NLP',
+                    intents
+                };
+            }
+
+            // 4. Ultimate Fallback
+            const fallback = this.getFallbackResponse(intents, userMessage);
+            conversationService.addMessage(customerId, 'assistant', fallback);
 
             return {
-                response: aiResponse,
+                response: fallback,
                 isQuickResponse: false,
-                intents
+                isError: true,
+                error: 'AI unavailable, used intelligent fallback'
             };
         }
-
-        // --- INTELLIGENT FALLBACK MODE ---
-        // If all AI models fail, we don't just say "error". 
-        // We try to answer intelligently based on keywords/intents locally.
-        console.error('❌ All AI models failed. Engaging intelligent fallback.');
-
-        const fallback = this.getFallbackResponse(intents, userMessage);
-        conversationService.addMessage(customerId, 'assistant', fallback);
-
-        return {
-            response: fallback,
-            isQuickResponse: false,
-            isError: true,
-            error: 'AI unavailable, used intelligent fallback'
-        };
     }
 
     // Generate smart fallback response based on intent or keywords

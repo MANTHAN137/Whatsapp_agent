@@ -159,20 +159,29 @@ async function startBot() {
                 const userJid = sock.user?.id || state.creds.me?.id;
                 const botJid = userJid ? userJid.split(':')[0] + '@s.whatsapp.net' : null;
 
+                // Debug log for JID identification
+                if (!botJid) {
+                    console.log('   ⚠️ Could not determine Bot JID - Mention detection might fail');
+                }
+
                 // Check if mentioned (tags)
-                const mentions = msg.message?.extendedTextMessage?.contextInfo?.mentionedJid || [];
+                const contextInfo = msg.message?.extendedTextMessage?.contextInfo;
+                const mentions = contextInfo?.mentionedJid || [];
                 const isMentioned = botJid ? mentions.includes(botJid) : false;
 
                 // Check if quoted (reply to bot's message)
-                const quotedParticipant = msg.message?.extendedTextMessage?.contextInfo?.participant;
+                const quotedParticipant = contextInfo?.participant;
                 const isQuoted = botJid ? quotedParticipant === botJid : false;
 
-                // Also check if text contains "Manthan" or "Bot" intent directly (case insensitive)
+                // Check for keywords
                 const isNameMentioned = messageText && /manthan|bot|@manthan|@bot/i.test(messageText);
+
+                // LOGGING FOR DEBUGGING
+                // console.log(`   Group Check -> BotJID: ${botJid}, Mentioned: ${isMentioned}, Quoted: ${isQuoted}, Named: ${isNameMentioned}`);
 
                 // If NOT mentioned, quoted, or named -> IGNORE
                 if (!isMentioned && !isQuoted && !isNameMentioned) {
-                    console.log(`   ⏭️ Group message - ignored (no mention/quote)`);
+                    // console.log(`   ⏭️ Group message - ignored (no mention/quote)`);
                     continue;
                 }
 
