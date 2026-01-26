@@ -10,7 +10,7 @@ const nlpService = require('./nlp-service');
 class AIService {
     constructor() {
         this.apiKey = process.env.GEMINI_API_KEY;
-        this.model = 'gemini-2.0-flash';
+        this.model = 'gemini-2.5-flash';
     }
 
     // Generate AI response with conversation context
@@ -102,12 +102,12 @@ class AIService {
             ]
         };
 
-        // Models to try in order (Flash for speed, Pro for quality)
-        // This provides "intelligence" by falling back to other models if one fails
+        // Models to try in order (Tested & Confirmed)
+        // gemini-2.5-flash is currently the most stable for this key
         const models = [
-            'gemini-2.0-flash',
-            'gemini-1.5-flash',
-            'gemini-1.5-pro'
+            'gemini-2.5-flash',
+            'gemini-flash-latest',
+            'gemini-2.0-flash'
         ];
 
         let modelIndex = 0;
