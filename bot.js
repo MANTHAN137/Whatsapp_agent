@@ -155,21 +155,28 @@ async function startBot() {
                 const messageText = getMessageText(msg);
 
                 // Need to find bot's JID to check for mentions
-                const botJid = sock.user?.id?.replace(/:.*@/, '@') || state.creds.me?.id?.replace(/:.*@/, '@');
+                // normalize IDs to handle .state or .user differences
+                const userJid = sock.user?.id || state.creds.me?.id;
+                const botJid = userJid ? userJid.split(':')[0] + '@s.whatsapp.net' : null;
 
-                // Check if mentioned or quoted
-                const isMentioned = msg.message?.extendedTextMessage?.contextInfo?.mentionedJid?.includes(botJid);
-                const isQuoted = msg.message?.extendedTextMessage?.contextInfo?.participant === botJid;
+                // Check if mentioned (tags)
+                const mentions = msg.message?.extendedTextMessage?.contextInfo?.mentionedJid || [];
+                const isMentioned = botJid ? mentions.includes(botJid) : false;
 
-                // Also check if text contains "Manthan" or "Bot" (case insensitive)
-                const isNameMentioned = messageText && /manthan|bot/i.test(messageText);
+                // Check if quoted (reply to bot's message)
+                const quotedParticipant = msg.message?.extendedTextMessage?.contextInfo?.participant;
+                const isQuoted = botJid ? quotedParticipant === botJid : false;
 
+                // Also check if text contains "Manthan" or "Bot" intent directly (case insensitive)
+                const isNameMentioned = messageText && /manthan|bot|@manthan|@bot/i.test(messageText);
+
+                // If NOT mentioned, quoted, or named -> IGNORE
                 if (!isMentioned && !isQuoted && !isNameMentioned) {
                     console.log(`   ⏭️ Group message - ignored (no mention/quote)`);
                     continue;
                 }
 
-                console.log(`   🔔 Group Mention/Quote detected!`);
+                console.log(`   🔔 Group Mention/Quote detected! Processing...`);
             }
 
             // ========================================

@@ -5,33 +5,32 @@
 
 const config = require('../utils/config-loader');
 const conversationService = require('./conversation-service');
+const nlpService = require('./nlp-service');
 
 class AIService {
     constructor() {
-        // Support multiple keys separated by comma or space
-        const keys = (process.env.GEMINI_API_KEY || '').split(/[, ]+/).filter(k => k);
-        this.apiKeys = keys.length > 0 ? keys : [''];
-        this.currentKeyIndex = 0;
+        this.apiKey = process.env.GEMINI_API_KEY;
         this.model = 'gemini-2.0-flash';
-    }
-
-    // Get current API key
-    get apiKey() {
-        return this.apiKeys[this.currentKeyIndex];
-    }
-
-    // Rotate to next API key
-    rotateKey() {
-        this.currentKeyIndex = (this.currentKeyIndex + 1) % this.apiKeys.length;
-        console.log(`🔄 Switching to API Key #${this.currentKeyIndex + 1}`);
     }
 
     // Generate AI response with conversation context
     async generateResponse(customerId, userMessage, isGroup = false) {
-        // Check for quick responses first
+        // --- LAYER 1: FASTEST LOCAL PATTERNS (Regex) ---
+        // Check for quick responses first (offline intelligence)
         const intents = conversationService.analyzeIntent(userMessage);
-        const quickResponse = conversationService.getQuickResponse(intents, userMessage);
 
+        const offlineMatch = conversationService.findMatchingKnowledge(userMessage);
+        if (offlineMatch) {
+            conversationService.addMessage(customerId, 'user', userMessage);
+            conversationService.addMessage(customerId, 'assistant', offlineMatch);
+            return {
+                response: offlineMatch,
+                isQuickResponse: true,
+                intents
+            };
+        }
+
+        const quickResponse = conversationService.getQuickResponse(intents, userMessage);
         if (quickResponse) {
             conversationService.addMessage(customerId, 'user', userMessage);
             conversationService.addMessage(customerId, 'assistant', quickResponse);
@@ -41,6 +40,24 @@ class AIService {
                 intents
             };
         }
+
+        // --- LAYER 2: INTELLIGENT LOCAL NLP (Node-NLP) ---
+        // Uses trained model to understand context even if phrasing varies
+        const nlpResponse = await nlpService.process(userMessage);
+        if (nlpResponse) {
+            // console.log('🧠 NLP handled this request!');
+            conversationService.addMessage(customerId, 'user', userMessage);
+            conversationService.addMessage(customerId, 'assistant', nlpResponse);
+            return {
+                response: nlpResponse,
+                isQuickResponse: true,
+                source: 'NLP',
+                intents
+            };
+        }
+
+        // --- LAYER 3: CLOUD INTELLIGENCE (Gemini AI) ---
+        // If local brains fail/not confident, ask the big brain.
 
         // Add user message to history
         conversationService.addMessage(customerId, 'user', userMessage);
@@ -85,68 +102,47 @@ class AIService {
             ]
         };
 
-        // Models to try in order (Flash for speed/quota, Pro for quality)
+        // Models to try in order (Flash for speed, Pro for quality)
+        // This provides "intelligence" by falling back to other models if one fails
         const models = [
             'gemini-2.0-flash',
             'gemini-1.5-flash',
-            'gemini-1.5-flash-8b',
             'gemini-1.5-pro'
         ];
+
         let modelIndex = 0;
         let success = false;
         let aiResponse = '';
 
-        // Try each model
+        // Try models sequentially
         while (modelIndex < models.length && !success) {
             this.model = models[modelIndex];
 
-            // For each model, try all keys
-            let attempt = 0;
-            this.currentKeyIndex = 0; // Reset key index for each new model
-            const maxAttempts = this.apiKeys.length;
+            try {
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${this.model}:generateContent`;
+                const response = await fetch(`${apiUrl}?key=${this.apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(requestBody)
+                });
 
-            while (attempt < maxAttempts) {
-                try {
-                    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${this.model}:generateContent`;
-                    const response = await fetch(`${apiUrl}?key=${this.apiKey}`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(requestBody)
-                    });
+                const data = await response.json();
 
-                    const data = await response.json();
+                if (data.error) {
+                    throw new Error(data.error.message);
+                }
 
-                    if (data.error) {
-                        // If quota exceeded or rate limit, throw error to trigger rotation
-                        if (data.error.code === 429 || data.error.message.includes('quota') || data.error.message.includes('limit')) {
-                            throw new Error('QUOTA_EXCEEDED');
-                        }
-                        throw new Error(data.error.message);
-                    }
-
+                if (data.candidates && data.candidates[0] && data.candidates[0].content) {
                     aiResponse = data.candidates[0].content.parts[0].text;
                     success = true;
-                    break; // Success!
-
-                } catch (error) {
-                    console.error(`❌ [${this.model}] Key Attempt ${attempt + 1} Failed:`, error.message);
-
-                    if (error.message === 'QUOTA_EXCEEDED' || error.message.includes('quota')) {
-                        console.log(`⚠️ Quota exceeded on key #${this.currentKeyIndex + 1}. Rotating key...`);
-                        this.rotateKey();
-                        attempt++;
-                    } else {
-                        // Non-quota error, move to next model directly if possible or break
-                        break;
-                    }
+                } else {
+                    throw new Error('Invalid response structure');
                 }
+
+            } catch (error) {
+                console.error(`❌ [${this.model}] AI Request Failed:`, error.message);
+                modelIndex++; // Try next model
             }
-
-            if (success) break;
-
-            // If all keys failed for this model, switch to next model
-            console.log(`⚠️ All keys failed for model ${this.model}. Switching model...`);
-            modelIndex++;
         }
 
         if (success) {
@@ -160,61 +156,75 @@ class AIService {
             };
         }
 
-        // If all models and keys fail, return fallback
-        console.error('❌ All Models & API keys failed or exhausted.');
+        // --- INTELLIGENT FALLBACK MODE ---
+        // If all AI models fail, we don't just say "error". 
+        // We try to answer intelligently based on keywords/intents locally.
+        console.error('❌ All AI models failed. Engaging intelligent fallback.');
 
-        // Try offline knowledge base as last resort
-        const offlineMatch = conversationService.findMatchingKnowledge(userMessage);
-        if (offlineMatch) {
-            conversationService.addMessage(customerId, 'assistant', offlineMatch);
-            return {
-                response: offlineMatch,
-                isQuickResponse: true,
-                isError: true, // Marked as error so we know AI failed
-                error: 'AI failed, used offline matches'
-            };
-        }
-
-        const fallback = this.getFallbackResponse(intents);
+        const fallback = this.getFallbackResponse(intents, userMessage);
         conversationService.addMessage(customerId, 'assistant', fallback);
 
         return {
             response: fallback,
             isQuickResponse: false,
             isError: true,
-            error: 'All API keys and models exhausted'
+            error: 'AI unavailable, used intelligent fallback'
         };
     }
 
-    // Generate fallback response based on intent
-    getFallbackResponse(intents) {
+    // Generate smart fallback response based on intent or keywords
+    getFallbackResponse(intents, userMessage) {
         const p = config.profile;
         const botP = config.botPersonality;
+        const msg = userMessage.toLowerCase();
 
-        if (intents.aboutInquiry) {
-            return `Hey! I'm ${p.name}'s bot. He's a Software Engineer & Researcher based in Mumbai, passionate about AI, building products, and continuous growth. Want me to connect you with him?`;
+        // 1. Specific Intent Matching (High confidence)
+        if (intents.aboutInquiry || msg.includes('who are you') || msg.includes('intro')) {
+            return `I'm having trouble connecting to my brain right now 🧠, but I can tell you this: I'm ${p.name}'s virtual assistant. He's a Software Engineer & Researcher. Need his contact info?`;
         }
 
-        if (intents.workInquiry) {
-            return `Manthan works as a Software Engineer in the data domain at a global bank. He works with big-data technologies like Hadoop, Spark, and Hive. For specific work discussions, I can connect you with him directly!`;
+        if (intents.workInquiry || msg.includes('job') || msg.includes('work') || msg.includes('company')) {
+            return `My AI brain is a bit fuzzy atm, but I know Manthan works as a Software Engineer in Big Data at a global bank. 🏦 He handles heavy tech logic that I'm currently failing at! 😂`;
         }
 
-        if (intents.humanRequest) {
-            return `Got it! I'll let Manthan know you want to chat. He'll reach out when he's free! 📱`;
+        if (intents.contactInquiry || msg.includes('contact') || msg.includes('email') || msg.includes('number')) {
+            return `You can text Manthan right here! Or check his Insta: ${p.contact.instagram}. He'll reply when he's free.`;
         }
 
-        if (intents.collaboration) {
-            return `Thanks for reaching out about collaboration! I've noted your message. Manthan will review and get back to you soon. 🙏`;
+        if (intents.humanRequest || msg.includes('human') || msg.includes('person') || msg.includes('talk to manthan')) {
+            return `Got it! I've flagged this for Manthan. He'll text you back personally as soon as he sees this. 📱`;
         }
 
-        // Default fallback
-        return botP.fallbackMessage || `Thanks for reaching out! Manthan will get back to you soon. 📱`;
+        if (intents.collaboration || msg.includes('collab') || msg.includes('project')) {
+            return `I'm noting this down! Manthan usually replies to collaboration requests within 24 hours. Thanks for the interest! 🙏`;
+        }
+
+        // 2. Casual Conversation Fallbacks
+        if (msg.includes('hi') || msg.includes('hello') || msg.includes('hey')) {
+            return `Hey there! 👋 My AI connection is a bit weak right now, but I'm still here. How can I help?`;
+        }
+
+        if (msg.includes('thanks') || msg.includes('thank you')) {
+            return `No problem! 🙌`;
+        }
+
+        // 3. Special Event Fallbacks
+        if (intents.birthday) {
+            return `Thanks a lot for the wishes! 🎂 Means a lot!`;
+        }
+
+        if (intents.festival) {
+            return `Same to you! ✨ Hope you have a great one!`;
+        }
+
+        // 4. Generic "Smart" Failure Message
+        // Instead of "I don't know", imply technical difficulty but willingness to help
+        return `My AI servers are having a moment (classic tech, right?). 😅\n\nI've sent your message to Manthan directly—he'll see it soon!`;
     }
 
     // Generate welcome message for new contacts
     generateWelcomeMessage() {
         const greeting = config.getGreeting();
-        const p = config.profile;
 
         return `${greeting}\n\nI can tell you about Manthan, his work, interests, or connect you with him directly. What would you like to know?`;
     }

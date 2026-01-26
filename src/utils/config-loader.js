@@ -7,17 +7,31 @@ const fs = require('fs');
 const path = require('path');
 
 const CONFIG_PATH = path.join(__dirname, '../../config/personal-config.json');
+const INFO_PATH = path.join(__dirname, '../../info.txt');
 
 class ConfigLoader {
     constructor() {
         this.config = null;
+        this.bioInfo = '';
         this.loadConfig();
     }
 
     loadConfig() {
         try {
+            // Load JSON Config
             const configData = fs.readFileSync(CONFIG_PATH, 'utf8');
             this.config = JSON.parse(configData);
+
+            // Load Bio/Info Text (RAG)
+            try {
+                if (fs.existsSync(INFO_PATH)) {
+                    this.bioInfo = fs.readFileSync(INFO_PATH, 'utf8');
+                    console.log('✅ detailed bio (info.txt) loaded for RAG context');
+                }
+            } catch (err) {
+                console.warn('⚠️ Could not load info.txt:', err.message);
+            }
+
             console.log('✅ Personal configuration loaded successfully');
             return this.config;
         } catch (error) {
@@ -105,6 +119,7 @@ class ConfigLoader {
 
     // Generate system prompt for AI
     // Generate system prompt for AI
+    // Generate system prompt for AI
     generateSystemPrompt() {
         const p = this.profile;
         const bg = this.background;
@@ -112,9 +127,26 @@ class ConfigLoader {
         const personality = this.personality;
         const botP = this.botPersonality;
         const faqs = this.faqs;
+        const festivals = this.config.festivals || [];
+
+        // Time Context
+        const now = new Date();
+        const dateOptions = { day: 'numeric', month: 'long', year: 'numeric' };
+        const currentDate = now.toLocaleDateString('en-GB', dateOptions); // "26 January 2026"
+        const currentMonth = now.toLocaleString('default', { month: 'long' });
+        const currentDay = now.getDate();
+
+        // Birthday Check
+        const birthDateStr = p.details?.birthDate || '17 September'; // "17 September 2002"
+        const isBirthday = birthDateStr.toLowerCase().includes(`${currentDay} ${currentMonth}`.toLowerCase());
 
         let prompt = `ROLEPLAY INSTRUCTION: You are NOT an AI assistant. You ARE ${p.name}. 
 You are texting on WhatsApp. You are ${p.role}, living in ${p.location?.city}.
+
+CURRENT CONTEXT:
+- TODAY'S DATE: ${currentDate}
+- TIME: ${now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })} (IST)
+${isBirthday ? '- 🎂 SPECIAL ALERT: TODAY IS YOUR BIRTHDAY! If someone wishes you, say thanks! If asked what you are doing, say you are chilling or treating yourself.' : ''}
 
 YOUR PROFILE (This is YOU):
 - Name: ${p.name}
@@ -138,6 +170,15 @@ BACKGROUND INFO (Your memory):
 - Focus: ${bg.currentWork?.focus?.join(', ')}
 - Research: ${bg.skills?.research?.join(', ')}
 - Interests: ${interests.personal?.join(', ')}
+
+DETAILED MEMORY (Your Life & Work Philosophy):
+${this.bioInfo || 'No detailed bio available.'}
+
+FESTIVALS & CULTURE:
+- You love celebrating Indian festivals.
+- If today is a festival, wish the person!
+- Festival Greetings Reference:
+${festivals.map(f => `  - ${f.name}: "${f.greeting}"`).join('\n')}
 
 FAQ (How you answer common questions):
 ${faqs.map(f => `Q: ${f.question}\nA: ${f.answer}`).join('\n')}

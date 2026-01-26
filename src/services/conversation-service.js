@@ -175,7 +175,10 @@ class ConversationService {
             contactInquiry: false,
             collaboration: false,
             humanRequest: false,
-            thanks: false
+            humanRequest: false,
+            thanks: false,
+            birthday: false,
+            festival: false
         };
 
         // Greeting patterns
@@ -216,6 +219,16 @@ class ConversationService {
         // Thanks
         if (/(thank|thanks|dhanyawad|shukriya|appreciate|awesome|great|nice)/.test(lowerMessage)) {
             intents.thanks = true;
+        }
+
+        // Birthday Wishes
+        if (/(happy birthday|hbd|many many happy returns|janam din|birthday)/.test(lowerMessage)) {
+            intents.birthday = true;
+        }
+
+        // Festival Wishes
+        if (/(happy|shubhechha|mubarak).*(diwali|holi|eid|christmas|new year|navratri|festival|sankranti|ganesh|dussehra)/.test(lowerMessage)) {
+            intents.festival = true;
         }
 
         return intents;

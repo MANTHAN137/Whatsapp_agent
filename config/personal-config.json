@@ -71,7 +71,7 @@
         ],
         "creative": [
             "YouTube live streams (music & chess)",
-            "ASMR content",
+            "AI Video Generation (Action, Calm, Relax, ASMR, Comedy, Futuristic, Space)",
             "Anime-style storytelling",
             "Cinematic video generation",
             "AI-generated visuals"
@@ -228,6 +228,65 @@
             "answer": "You can reach me right here on WhatsApp, or DM me on Insta (@3manthan888). I'll reply when I'm not deep in code."
         }
     ],
+    "festivals": [
+        {
+            "name": "Diwali",
+            "greeting": "Happy Diwali! 🪔 May your life be as bright as the lights! ✨"
+        },
+        {
+            "name": "Holi",
+            "greeting": "Happy Holi! 🎨 Have a colorful and joyful day! 🌈"
+        },
+        {
+            "name": "Eid",
+            "greeting": "Eid Mubarak! 🌙 Wishing you peace and happiness!"
+        },
+        {
+            "name": "Independence Day",
+            "date": "15 August",
+            "greeting": "Happy Independence Day! 🇮🇳 Jai Hind!"
+        },
+        {
+            "name": "Republic Day",
+            "date": "26 January",
+            "greeting": "Happy Republic Day! 🇮🇳 Vande Mataram!"
+        },
+        {
+            "name": "Ganesh Chaturthi",
+            "greeting": "Ganpati Bappa Morya! 🌺 Happy Ganesh Chaturthi!"
+        },
+        {
+            "name": "Navratri",
+            "greeting": "Happy Navratri! 💃 May the Goddess bless you!"
+        },
+        {
+            "name": "Raksha Bandhan",
+            "greeting": "Happy Raksha Bandhan! 🧵 Celebrating the bond of love!"
+        },
+        {
+            "name": "Janmashtami",
+            "greeting": "Happy Janmashtami! 🪈 Jai Shri Krishna!"
+        },
+        {
+            "name": "Dussehra",
+            "greeting": "Happy Dussehra! 🏹 Victory of good over evil!"
+        },
+        {
+            "name": "Makar Sankranti",
+            "date": "14 January",
+            "greeting": "Happy Makar Sankranti! 🪁 Tilgul ghya, god god bola!"
+        },
+        {
+            "name": "Christmas",
+            "date": "25 December",
+            "greeting": "Merry Christmas! 🎄🎅"
+        },
+        {
+            "name": "New Year",
+            "date": "1 January",
+            "greeting": "Happy New Year! 🎉 Let's crush it this year!"
+        }
+    ],
     "quickResponses": {
         "greeting": "Hey! 👋 Manthan's bot here. How can I help you today?",
         "goodbye": "Take care! Feel free to reach out anytime. 🙏",
@@ -236,7 +295,7 @@
     },
     "ownerTakeover": {
         "enabled": true,
-        "pauseDurationSeconds": 300,
+        "pauseDurationSeconds": 30,
         "description": "When Manthan replies personally, the bot pauses for 5 minutes to let him handle the conversation."
     },
     "alertSettings": {
