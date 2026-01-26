@@ -239,8 +239,16 @@ async function startBot() {
 
             try {
                 // Get AI response
+                console.log(`   🎲 Asking AI for response...`);
+
                 // For groups, pass extra context
                 const result = await aiService.generateResponse(sender, messageText, isGroup);
+
+                console.log(`   🤖 AI Response Check:`, result ? (result.response ? "Response OK" : "No Response Text") : "Result is NULL");
+
+                if (!result || !result.response) {
+                    throw new Error('Empty response from AI Service');
+                }
 
                 // Simulate typing for natural feel
                 const typingDelay = getTypingDelay(result.response.length);
@@ -263,12 +271,16 @@ async function startBot() {
                 }
 
             } catch (error) {
-                console.error(`❌ Error: ${error.message}`);
-                // Don't send fallback in groups to avoid spam
-                if (!isGroup) {
-                    const fallbackMessage = `Hey! Thanks for reaching out. 🙏\n\nManthan will get back to you soon!`;
-                    await sock.sendMessage(sender, { text: fallbackMessage });
-                }
+                console.error(`❌ Error in Group processing: ${error.message}`);
+                console.error(error.stack);
+
+                // Send fallback in groups too (for debugging)
+                // Shortened error message for groups
+                const fallbackMessage = isGroup
+                    ? `⚠️ Brain freeze! Something went wrong. (${error.message})`
+                    : `Hey! Thanks for reaching out. 🙏\n\nManthan will get back to you soon! (internal error: ${error.message})`;
+
+                await sock.sendMessage(sender, { text: fallbackMessage });
             }
 
             console.log('─'.repeat(50));
